@@ -1,7 +1,7 @@
 import { User } from "../models/userModel.js";
 import jwt from "jsonwebtoken";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { apiError } from "../utils/apiError.js";
+import { apiError } from "../utils/ApiError.js";
 import { sendResponse } from "../utils/sendResponse.js";
 import { generateAccessToken, generateRefreshToken } from "../utils/token.js";
 import {

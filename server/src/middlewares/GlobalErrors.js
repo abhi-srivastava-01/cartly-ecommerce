@@ -1,4 +1,4 @@
-import { apiError } from "../utils/apiError.js";
+import { apiError } from "../utils/ApiError.js";
 
 // Global error handling middleware
 const GlobalErrors = (err, req, res, next) => {
