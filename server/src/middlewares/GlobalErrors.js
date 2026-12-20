@@ -5,7 +5,6 @@ const GlobalErrors = (err, req, res, next) => {
   err.statusCode = err.statusCode || 500;
   err.message = err.message || "Internal Server Error";
 
-
   // Handle Mongoose duplicate key errors
   if (err.code === 11000) {
     const message = `Duplicate field value entered for ${Object.keys(err.keyValue)}. Please use another value!`;
@@ -18,15 +17,25 @@ const GlobalErrors = (err, req, res, next) => {
     err = new apiError(404, message);
   }
 
+  // Handle invalid JWt token
+  if (err.name === "JsonWebTokenError") {
+    err = new apiError(401, "Invalid token. Please login again");
+  }
 
+  // Handle expired JWT token
+  if (err.name === "TokenExpiredError") {
+    err = new apiError(401, "Token expired. Please login again");
+  }
 
-  const errorMessage = err.errors ? Object.values(err.errors).map((val) => val.message).join(", ") : err.message;
-
-  
+  const errorMessage = err.errors
+    ? Object.values(err.errors)
+        .map((val) => val.message)
+        .join(", ")
+    : err.message;
 
   return res.status(err.statusCode).json({
     success: false,
-    message: err.message
+    message: err.message,
   });
 };
 
