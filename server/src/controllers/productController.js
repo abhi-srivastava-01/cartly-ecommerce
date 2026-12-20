@@ -79,9 +79,17 @@ export const deletePrdouct = asyncHandler(async (req, res, next) => {
     return next(new apiError(400, "Invalid product id"));
   }
 
-  const deleteProduct = await Product.findByIdAndDelete(id);
-  if (!deleteProduct) {
+  const product = await Product.findById(id);
+
+  if (!product) {
     return next(new apiError(404, "Product not found"));
   }
+
+  if (product.user.toString() !== req.user.id) {
+    return next(new apiError(403, "You can delete only your products"));
+  }
+
+  await product.deleteOne();
+
   return res.status(200).json(new sendResponse("Delete successfully"));
 });
