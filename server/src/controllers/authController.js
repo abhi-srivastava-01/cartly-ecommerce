@@ -8,6 +8,7 @@ import {
   uploadToCloudinary,
   deleteFromCloudinary,
 } from "../services/cloudinaryService.js";
+import { toUserDTO } from "../utils/toUserDTO.js";
 
 // Registration
 export const registerUser = asyncHandler(async (req, res, next) => {
@@ -32,17 +33,10 @@ export const registerUser = asyncHandler(async (req, res, next) => {
     maxAge: process.env.MAX_AGE * 24 * 60 * 60 * 1000,
   });
 
-  const userData = {
-    id: user._id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-  };
-
   return res.status(201).json(
     new sendResponse("User registered successfully", {
       accessToken,
-      user: userData,
+      user: toUserDTO(user),
     }),
   );
 });
@@ -73,17 +67,10 @@ export const loginUser = asyncHandler(async (req, res, next) => {
     maxAge: process.env.MAX_AGE * 24 * 60 * 60 * 1000,
   });
 
-  const userData = {
-    id: user._id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-  };
-
   return res.status(200).json(
     new sendResponse("Login successful", {
       accessToken,
-      user: userData,
+      user: toUserDTO(user),
     }),
   );
 });
@@ -124,7 +111,7 @@ export const refreshUserToken = asyncHandler(async (req, res, next) => {
   return res.status(200).json(
     new sendResponse("Token refreshed", {
       accessToken: newAccessToken,
-      user,
+      user: toUserDTO(user),
     }),
   );
 });
@@ -151,7 +138,7 @@ export const updateUser = asyncHandler(async (req, res, next) => {
 
   return res
     .status(200)
-    .json(new sendResponse("User updated successfully", user));
+    .json(new sendResponse("User updated successfully", toUserDTO(user)));
 });
 
 // image uploadToCloudinary
@@ -191,12 +178,11 @@ export const uploadAvatar = asyncHandler(async (req, res, next) => {
     .json(new sendResponse("Profile image updated successfully", user.avatar));
 });
 
-
-// delete image 
+// delete image
 export const deleteAvatar = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
 
-  const user = await User.findById(id)
+  const user = await User.findById(id);
 
   if (!user) {
     return next(new apiError(404, "User not found"));
