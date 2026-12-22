@@ -1,6 +1,5 @@
-
 // Custom error class for API errors
-class apiError extends Error {
+class ApiError extends Error {
   constructor(statusCode, message, errors = []) {
     super(message);
     this.statusCode = statusCode;
@@ -11,4 +10,4 @@ class apiError extends Error {
   }
 }
 
-export { apiError }
+export { ApiError };

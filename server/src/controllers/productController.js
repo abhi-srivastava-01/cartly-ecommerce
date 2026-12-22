@@ -1,7 +1,7 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { Product } from "../models/productModel.js";
 import { sendResponse } from "../utils/sendResponse.js";
-import { apiError } from "../utils/ApiError.js";
+import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
 
 // Create a new product
@@ -29,14 +29,14 @@ export const getSingleProduct = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
 
   if (!mongoose.Types.ObjectId.isValid(id)) {
-    return next(new apiError(400, "Invalid product id"));
+    return next(new ApiError(400, "Invalid product id"));
   }
   const product = await Product.findById(id).select(
     "-createdAt -updatedAt -__v",
   );
 
   if (!product) {
-    return next(new apiError(404, "Product not found"));
+    return next(new ApiError(404, "Product not found"));
   }
   return res
     .status(200)
@@ -47,7 +47,7 @@ export const getSingleProduct = asyncHandler(async (req, res, next) => {
 export const updateProduct = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
   if (!mongoose.Types.ObjectId.isValid(id)) {
-    return next(new apiError(400, "Invalid product id"));
+    return next(new ApiError(400, "Invalid product id"));
   }
 
   const updatedProduct = await Product.findById(id).select(
@@ -55,11 +55,11 @@ export const updateProduct = asyncHandler(async (req, res, next) => {
   );
 
   if (!updatedProduct) {
-    return next(new apiError(404, "Product not found"));
+    return next(new ApiError(404, "Product not found"));
   }
 
   if (updatedProduct.user.toString() !== req.user.id) {
-    return next(new apiError(403, "You can update only your products"));
+    return next(new ApiError(403, "You can update only your products"));
   }
 
   Object.assign(updatedProduct, req.body);
@@ -76,17 +76,17 @@ export const deletePrdouct = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
 
   if (!mongoose.Types.ObjectId.isValid(id)) {
-    return next(new apiError(400, "Invalid product id"));
+    return next(new ApiError(400, "Invalid product id"));
   }
 
   const product = await Product.findById(id);
 
   if (!product) {
-    return next(new apiError(404, "Product not found"));
+    return next(new ApiError(404, "Product not found"));
   }
 
   if (product.user.toString() !== req.user.id) {
-    return next(new apiError(403, "You can delete only your products"));
+    return next(new ApiError(403, "You can delete only your products"));
   }
 
   await product.deleteOne();
