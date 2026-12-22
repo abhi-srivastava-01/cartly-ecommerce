@@ -1,6 +1,6 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { Product } from "../models/productModel.js";
-import { sendResponse } from "../utils/sendResponse.js";
+import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
 
@@ -13,7 +13,7 @@ export const createProduct = asyncHandler(async (req, res) => {
 
   return res
     .status(201)
-    .json(new sendResponse("Product created successfully", product));
+    .json(new ApiResponse("Product created successfully", product));
 });
 
 // Get all products
@@ -21,7 +21,7 @@ export const getAllProducts = asyncHandler(async (req, res) => {
   const products = await Product.find().select("-createdAt -updatedAt -__v");
   return res
     .status(200)
-    .json(new sendResponse("Products retrieved successfully", products));
+    .json(new ApiResponse("Products retrieved successfully", products));
 });
 
 // Get a single product by ID
@@ -40,7 +40,7 @@ export const getSingleProduct = asyncHandler(async (req, res, next) => {
   }
   return res
     .status(200)
-    .json(new sendResponse("Product retrieved successfully", product));
+    .json(new ApiResponse("Product retrieved successfully", product));
 });
 
 // Update a product
@@ -68,7 +68,7 @@ export const updateProduct = asyncHandler(async (req, res, next) => {
 
   return res
     .status(200)
-    .json(new sendResponse("Product updated successfully", updatedProduct));
+    .json(new ApiResponse("Product updated successfully", updatedProduct));
 });
 
 // delete product
@@ -91,5 +91,5 @@ export const deletePrdouct = asyncHandler(async (req, res, next) => {
 
   await product.deleteOne();
 
-  return res.status(200).json(new sendResponse("Delete successfully"));
+  return res.status(200).json(new ApiResponse("Delete successfully"));
 });

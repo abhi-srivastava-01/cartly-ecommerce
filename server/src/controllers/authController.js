@@ -2,7 +2,7 @@ import { User } from "../models/userModel.js";
 import jwt from "jsonwebtoken";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
-import { sendResponse } from "../utils/sendResponse.js";
+import { ApiResponse } from "../utils/ApiResponse.js";
 import { generateAccessToken, generateRefreshToken } from "../utils/token.js";
 import {
   uploadToCloudinary,
@@ -34,7 +34,7 @@ export const registerUser = asyncHandler(async (req, res, next) => {
   });
 
   return res.status(201).json(
-    new sendResponse("User registered successfully", {
+    new ApiResponse("User registered successfully", {
       accessToken,
       user: toUserDTO(user),
     }),
@@ -68,7 +68,7 @@ export const loginUser = asyncHandler(async (req, res, next) => {
   });
 
   return res.status(200).json(
-    new sendResponse("Login successful", {
+    new ApiResponse("Login successful", {
       accessToken,
       user: toUserDTO(user),
     }),
@@ -83,7 +83,7 @@ export const logoutUser = asyncHandler(async (req, res, next) => {
     secure: process.env.NODE_ENV === "production",
   });
 
-  return res.status(200).json(new sendResponse("Logged out successfully"));
+  return res.status(200).json(new ApiResponse("Logged out successfully"));
 });
 
 // Refresh token
@@ -114,7 +114,7 @@ export const refreshUserToken = asyncHandler(async (req, res, next) => {
   });
 
   return res.status(200).json(
-    new sendResponse("Token refreshed", {
+    new ApiResponse("Token refreshed", {
       accessToken: newAccessToken,
       user: toUserDTO(user),
     }),
@@ -143,7 +143,7 @@ export const updateUser = asyncHandler(async (req, res, next) => {
 
   return res
     .status(200)
-    .json(new sendResponse("User updated successfully", toUserDTO(user)));
+    .json(new ApiResponse("User updated successfully", toUserDTO(user)));
 });
 
 // image uploadToCloudinary
@@ -180,7 +180,7 @@ export const uploadAvatar = asyncHandler(async (req, res, next) => {
 
   return res
     .status(200)
-    .json(new sendResponse("Profile image updated successfully", user.avatar));
+    .json(new ApiResponse("Profile image updated successfully", user.avatar));
 });
 
 // delete image
@@ -209,5 +209,5 @@ export const deleteAvatar = asyncHandler(async (req, res, next) => {
 
   await user.save();
 
-  return res.status(200).json(new sendResponse("Avatar deleted successfully"));
+  return res.status(200).json(new ApiResponse("Avatar deleted successfully"));
 });
