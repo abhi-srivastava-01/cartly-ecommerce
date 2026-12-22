@@ -52,7 +52,7 @@ router.patch(
  * @desc    Logout user (clear refresh token cookie)
  * @access  Public
  */
-router.post("/logout", isAuthenticatedUser, logoutUser);
+router.post("/logout", logoutUser);
 
 /**
  * @route   POST /api/auth/refresh

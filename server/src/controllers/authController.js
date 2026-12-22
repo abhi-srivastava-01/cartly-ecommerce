@@ -102,10 +102,15 @@ export const refreshUserToken = asyncHandler(async (req, res, next) => {
     "-password -createdAt -updatedAt -__v",
   );
 
+  if (!user) {
+    return next(new apiError(401, "User not found"));
+  }
+
   res.cookie("refreshToken", newRefreshToken, {
     httpOnly: true,
     sameSite: "strict",
     secure: process.env.NODE_ENV === "production",
+    maxAge: process.env.MAX_AGE * 24 * 60 * 60 * 1000,
   });
 
   return res.status(200).json(
