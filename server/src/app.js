@@ -3,6 +3,10 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { errorHandler } from "./middlewares/errorHandler.js";
 
+// Routes
+import authRoutes from "./routes/authRoutes.js";
+import productRoutes from "./routes/productRoutes.js";
+
 const app = express();
 
 // Middlewares
@@ -12,20 +16,16 @@ app.use(
     credentials: true,
   }),
 );
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(express.static("public"));
-app.use(express.static("uploads"));
 
-// Routes
-import userRoutes from "./routes/authRoutes.js";
-import productRoutes from "./routes/productRoutes.js";
-
-app.get("/", (req, res) => {
-  res.send("Hello Worls");
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
 });
-app.use("/api/auth", userRoutes);
+
+app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 
 // Global error handling middleware
