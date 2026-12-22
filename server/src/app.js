@@ -1,11 +1,9 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import { GlobalErrors } from "./middlewares/GlobalErrors.js";
-
+import { errorHandler } from "./middlewares/errorHandler.js";
 
 const app = express();
-
 
 // Middlewares
 app.use(
@@ -20,23 +18,17 @@ app.use(cookieParser());
 app.use(express.static("public"));
 app.use(express.static("uploads"));
 
-
-
-
-// Routes 
+// Routes
 import userRoutes from "./routes/authRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 
-
-app.get('/', (req, res)=>{
-    res.send("Hello Worls")
-})
+app.get("/", (req, res) => {
+  res.send("Hello Worls");
+});
 app.use("/api/auth", userRoutes);
 app.use("/api/products", productRoutes);
 
-
 // Global error handling middleware
-app.use(GlobalErrors);
-
+app.use(errorHandler);
 
 export { app };
