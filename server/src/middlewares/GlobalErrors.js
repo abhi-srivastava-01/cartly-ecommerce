@@ -27,12 +27,6 @@ const GlobalErrors = (err, req, res, next) => {
     err = new ApiError(401, "Token expired. Please login again");
   }
 
-  const errorMessage = err.errors
-    ? Object.values(err.errors)
-        .map((val) => val.message)
-        .join(", ")
-    : err.message;
-
   return res.status(err.statusCode).json({
     success: false,
     message: err.message,

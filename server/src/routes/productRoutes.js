@@ -4,7 +4,7 @@ import {
   getAllProducts,
   getSingleProduct,
   updateProduct,
-  deletePrdouct,
+  deleteProduct,
 } from "../controllers/productController.js";
 import {
   isAuthenticatedUser,
@@ -67,7 +67,7 @@ router.delete(
   "/:id",
   isAuthenticatedUser,
   authorizeRoles("seller", "admin"),
-  deletePrdouct,
+  deleteProduct,
 );
 
 export default router;

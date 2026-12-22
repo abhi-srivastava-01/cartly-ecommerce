@@ -72,7 +72,7 @@ export const updateProduct = asyncHandler(async (req, res, next) => {
 });
 
 // delete product
-export const deletePrdouct = asyncHandler(async (req, res, next) => {
+export const deleteProduct = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
 
   if (!mongoose.Types.ObjectId.isValid(id)) {
