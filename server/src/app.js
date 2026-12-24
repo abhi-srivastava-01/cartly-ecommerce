@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import { notFound } from "./middlewares/notFound.js";
@@ -11,6 +12,7 @@ import productRoutes from "./routes/productRoutes.js";
 const app = express();
 
 // Middlewares
+app.use(helmet());
 app.use(
   cors({
     origin: process.env.CLIENT_URL,
