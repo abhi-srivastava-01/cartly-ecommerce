@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { errorHandler } from "./middlewares/errorHandler.js";
+import { notFound } from "./middlewares/notFound.js";
 
 // Routes
 import authRoutes from "./routes/authRoutes.js";
@@ -27,6 +28,8 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
+
+app.use(notFound);
 
 // Global error handling middleware
 app.use(errorHandler);
