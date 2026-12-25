@@ -7,7 +7,7 @@ import mongoose from "mongoose";
 // Create a new product
 export const createProduct = asyncHandler(async (req, res) => {
   const productData = { ...req.body };
-  productData.user = req.user._id;
+  productData.seller = req.user._id;
 
   const product = await Product.create(productData);
 
@@ -58,7 +58,7 @@ export const updateProduct = asyncHandler(async (req, res, next) => {
     return next(new ApiError(404, "Product not found"));
   }
 
-  if (updatedProduct.user.toString() !== req.user.id) {
+  if (updatedProduct.seller.toString() !== req.user.id) {
     return next(new ApiError(403, "You can update only your products"));
   }
 
@@ -85,7 +85,7 @@ export const deleteProduct = asyncHandler(async (req, res, next) => {
     return next(new ApiError(404, "Product not found"));
   }
 
-  if (product.user.toString() !== req.user.id) {
+  if (product.seller.toString() !== req.user.id) {
     return next(new ApiError(403, "You can delete only your products"));
   }
 
