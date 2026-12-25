@@ -105,3 +105,10 @@ export const categoryValidationSchema = z.object({
     .nullable()
     .optional(),
 });
+
+// Category update validation schema
+export const updateCategoryValidationSchema = categoryValidationSchema
+  .partial()
+  .extend({
+    isActive: z.boolean().optional(),
+  });
