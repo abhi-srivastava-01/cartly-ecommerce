@@ -27,6 +27,15 @@ const errorHandler = (err, req, res, next) => {
     err = new ApiError(401, "Token expired. Please login again");
   }
 
+  // Handle multer upload errors (file too large, etc.)
+  if (err.name === "MulterError") {
+    const message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "Image size must be 5MB or less"
+        : err.message;
+    err = new ApiError(400, message);
+  }
+
   return res.status(err.statusCode).json({
     success: false,
     message: err.message,
