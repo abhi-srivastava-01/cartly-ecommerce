@@ -90,3 +90,18 @@ export const productValidationSchema = z.object({
 
 // Update Product Schema
 export const updateProductValidationSchema = productValidationSchema.partial();
+
+// Category validation schema
+export const categoryValidationSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Category name must be at least 2 characters")
+    .max(40, "Category name must be at most 40 characters"),
+
+  parent: z
+    .string()
+    .regex(/^[0-9a-fA-F]{24}$/, "Invalid parent id")
+    .nullable()
+    .optional(),
+});
