@@ -73,8 +73,8 @@ export const productValidationSchema = z.object({
 
   discountPrice: z.coerce.number().optional(),
 
-  category: z.string().min(1, "Category must be at least 1 character"),
-
+  category: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid category id"),
+  
   brand: z.string().optional(),
 
   stock: z.coerce.number().int().min(0, "Stock cannot be negative"),

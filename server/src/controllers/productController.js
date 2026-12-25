@@ -3,11 +3,21 @@ import { Product } from "../models/productModel.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
+import { Category } from "../models/categoryModel.js";
 
 // Create a new product
-export const createProduct = asyncHandler(async (req, res) => {
+export const createProduct = asyncHandler(async (req, res, next) => {
   const productData = { ...req.body };
   productData.seller = req.user._id;
+
+  const category = await Category.findOne({
+    _id: productData.category,
+    isActive: true,
+  });
+
+  if (!category) {
+    return next(new ApiError(400, "Invalid or inactive category"));
+  }
 
   const product = await Product.create(productData);
 
@@ -18,7 +28,11 @@ export const createProduct = asyncHandler(async (req, res) => {
 
 // Get all products
 export const getAllProducts = asyncHandler(async (req, res) => {
-  const products = await Product.find().select("-createdAt -updatedAt -__v");
+  const products = await Product.find()
+    .select("-createdAt -updatedAt -__v")
+    .populate("category", "name slug")
+    .populate("seller", "name");
+
   return res
     .status(200)
     .json(new ApiResponse("Products retrieved successfully", products));
@@ -31,9 +45,11 @@ export const getSingleProduct = asyncHandler(async (req, res, next) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
     return next(new ApiError(400, "Invalid product id"));
   }
-  const product = await Product.findById(id).select(
-    "-createdAt -updatedAt -__v",
-  );
+
+  const products = await Product.find()
+    .select("-createdAt -updatedAt -__v")
+    .populate("category", "name slug")
+    .populate("seller", "name");
 
   if (!product) {
     return next(new ApiError(404, "Product not found"));
@@ -60,6 +76,17 @@ export const updateProduct = asyncHandler(async (req, res, next) => {
 
   if (updatedProduct.seller.toString() !== req.user.id) {
     return next(new ApiError(403, "You can update only your products"));
+  }
+
+  if (req.body.category) {
+    const category = await Category.findOne({
+      _id: req.body.category,
+      isActive: true,
+    });
+
+    if (!category) {
+      return next(new ApiError(400, "Invalid or inactive category"));
+    }
   }
 
   Object.assign(updatedProduct, req.body);
