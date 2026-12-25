@@ -1,13 +1,14 @@
 import { User } from "../models/userModel.js";
 import jwt from "jsonwebtoken";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { apiError } from "../utils/apiError.js";
-import { sendResponse } from "../utils/sendResponse.js";
+import { ApiError } from "../utils/ApiError.js";
+import { ApiResponse } from "../utils/ApiResponse.js";
 import { generateAccessToken, generateRefreshToken } from "../utils/token.js";
 import {
   uploadToCloudinary,
   deleteFromCloudinary,
 } from "../services/cloudinaryService.js";
+import { toUserDTO } from "../utils/toUserDTO.js";
 
 // Registration
 export const registerUser = asyncHandler(async (req, res, next) => {
@@ -16,7 +17,7 @@ export const registerUser = asyncHandler(async (req, res, next) => {
   const existingUser = await User.findOne({ email });
 
   if (existingUser) {
-    return next(new apiError(409, "User already exists"));
+    return next(new ApiError(409, "User already exists"));
   }
 
   const user = await User.create({ name, email, password });
@@ -32,17 +33,10 @@ export const registerUser = asyncHandler(async (req, res, next) => {
     maxAge: process.env.MAX_AGE * 24 * 60 * 60 * 1000,
   });
 
-  const userData = {
-    id: user._id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-  };
-
   return res.status(201).json(
-    new sendResponse("User registered successfully", {
+    new ApiResponse("User registered successfully", {
       accessToken,
-      user: userData,
+      user: toUserDTO(user),
     }),
   );
 });
@@ -54,13 +48,13 @@ export const loginUser = asyncHandler(async (req, res, next) => {
   const user = await User.findOne({ email }).select("+password");
 
   if (!user) {
-    return next(new apiError(401, "Invalid email and password"));
+    return next(new ApiError(401, "Invalid email and password"));
   }
 
   const isMatch = await user.comparePassword(password);
 
   if (!isMatch) {
-    return next(new apiError(401, "Invalid email and password"));
+    return next(new ApiError(401, "Invalid email and password"));
   }
 
   const accessToken = generateAccessToken(user);
@@ -73,17 +67,10 @@ export const loginUser = asyncHandler(async (req, res, next) => {
     maxAge: process.env.MAX_AGE * 24 * 60 * 60 * 1000,
   });
 
-  const userData = {
-    id: user._id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-  };
-
   return res.status(200).json(
-    new sendResponse("Login successful", {
+    new ApiResponse("Login successful", {
       accessToken,
-      user: userData,
+      user: toUserDTO(user),
     }),
   );
 });
@@ -96,7 +83,7 @@ export const logoutUser = asyncHandler(async (req, res, next) => {
     secure: process.env.NODE_ENV === "production",
   });
 
-  return res.status(200).json(new sendResponse("Logged out successfully"));
+  return res.status(200).json(new ApiResponse("Logged out successfully"));
 });
 
 // Refresh token
@@ -104,7 +91,7 @@ export const refreshUserToken = asyncHandler(async (req, res, next) => {
   const token = req.cookies.refreshToken;
 
   if (!token) {
-    return next(new apiError(401, "No token provided"));
+    return next(new ApiError(401, "No token provided"));
   }
 
   const decoded = jwt.verify(token, process.env.REFRESH_SECRET);
@@ -115,16 +102,21 @@ export const refreshUserToken = asyncHandler(async (req, res, next) => {
     "-password -createdAt -updatedAt -__v",
   );
 
+  if (!user) {
+    return next(new ApiError(401, "User not found"));
+  }
+
   res.cookie("refreshToken", newRefreshToken, {
     httpOnly: true,
     sameSite: "strict",
     secure: process.env.NODE_ENV === "production",
+    maxAge: process.env.MAX_AGE * 24 * 60 * 60 * 1000,
   });
 
   return res.status(200).json(
-    new sendResponse("Token refreshed", {
+    new ApiResponse("Token refreshed", {
       accessToken: newAccessToken,
-      user,
+      user: toUserDTO(user),
     }),
   );
 });
@@ -138,11 +130,11 @@ export const updateUser = asyncHandler(async (req, res, next) => {
   );
 
   if (!user) {
-    return next(new apiError(404, "User not found"));
+    return next(new ApiError(404, "User not found"));
   }
 
   if (user._id.toString() !== req.user.id.toString()) {
-    return next(new apiError(403, "You can update only your profile"));
+    return next(new ApiError(403, "You can update only your profile"));
   }
 
   Object.assign(user, req.body);
@@ -151,7 +143,7 @@ export const updateUser = asyncHandler(async (req, res, next) => {
 
   return res
     .status(200)
-    .json(new sendResponse("User updated successfully", user));
+    .json(new ApiResponse("User updated successfully", toUserDTO(user)));
 });
 
 // image uploadToCloudinary
@@ -161,15 +153,15 @@ export const uploadAvatar = asyncHandler(async (req, res, next) => {
   const user = await User.findById(id);
 
   if (!user) {
-    return next(new apiError(404, "User not found"));
+    return next(new ApiError(404, "User not found"));
   }
 
   if (user._id.toString() !== req.user.id.toString()) {
-    return next(new apiError(403, "You can update only your profile"));
+    return next(new ApiError(403, "You can update only your profile"));
   }
 
   if (!req.file) {
-    return next(new apiError(400, "Image is required"));
+    return next(new ApiError(400, "Image is required"));
   }
 
   // delete old image
@@ -188,26 +180,25 @@ export const uploadAvatar = asyncHandler(async (req, res, next) => {
 
   return res
     .status(200)
-    .json(new sendResponse("Profile image updated successfully", user.avatar));
+    .json(new ApiResponse("Profile image updated successfully", user.avatar));
 });
 
-
-// delete image 
+// delete image
 export const deleteAvatar = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
 
-  const user = await User.findById(id)
+  const user = await User.findById(id);
 
   if (!user) {
-    return next(new apiError(404, "User not found"));
+    return next(new ApiError(404, "User not found"));
   }
 
   if (user._id.toString() !== req.user.id.toString()) {
-    return next(new apiError(403, "You can delete only your profile avatar"));
+    return next(new ApiError(403, "You can delete only your profile avatar"));
   }
 
   if (!user.avatar?.public_id) {
-    return next(new apiError(400, "Avatar not found"));
+    return next(new ApiError(400, "Avatar not found"));
   }
 
   // delete from cloudinary
@@ -218,5 +209,5 @@ export const deleteAvatar = asyncHandler(async (req, res, next) => {
 
   await user.save();
 
-  return res.status(200).json(new sendResponse("Avatar deleted successfully"));
+  return res.status(200).json(new ApiResponse("Avatar deleted successfully"));
 });

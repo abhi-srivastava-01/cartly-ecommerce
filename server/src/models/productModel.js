@@ -77,11 +77,6 @@ const productSchema = new mongoose.Schema(
       default: "active",
     },
 
-    stock: {
-      type: Number,
-      min: 0,
-    },
-
     shippingCharge: {
       type: Number,
       default: 0,

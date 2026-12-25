@@ -18,6 +18,6 @@ export function generateRefreshToken(user){
     email: user.email,
   };
   return jwt.sign(payload, process.env.REFRESH_SECRET, {
-    expiresIn: process.env.REFRESH_SECRE_EXPIRY,
+    expiresIn: process.env.REFRESH_SECRET_EXPIRY,
   });
 };

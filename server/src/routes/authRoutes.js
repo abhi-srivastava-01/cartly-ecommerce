@@ -9,6 +9,7 @@ import {
   deleteAvatar,
 } from "../controllers/authController.js";
 import { zodValidate } from "../middlewares/zodValidate.js";
+import { authLimiter } from "../middlewares/rateLimiter.js";
 import {
   registerValidationSchema,
   loginValidationSchema,
@@ -26,7 +27,7 @@ const router = Router();
  * @body    { name, email, password }
  */
 
-router.post("/register", zodValidate(registerValidationSchema), registerUser);
+router.post("/register", authLimiter, zodValidate(registerValidationSchema), registerUser);
 
 /**
  * @route   POST /api/auth/login
@@ -34,7 +35,7 @@ router.post("/register", zodValidate(registerValidationSchema), registerUser);
  * @access  Public
  * @body    { email, password }
  */
-router.post("/login", zodValidate(loginValidationSchema), loginUser);
+router.post("/login", authLimiter, zodValidate(loginValidationSchema), loginUser);
 
 /**
  * @route   POST /api/auth/:id
@@ -52,7 +53,7 @@ router.patch(
  * @desc    Logout user (clear refresh token cookie)
  * @access  Public
  */
-router.post("/logout", isAuthenticatedUser, logoutUser);
+router.post("/logout", logoutUser);
 
 /**
  * @route   POST /api/auth/refresh

@@ -8,7 +8,7 @@ export const registerValidationSchema = z.object({
     .string()
     .trim()
     .min(6, "Password must be at least 6 characters")
-    .max(10, "Less than 11"),
+    .max(64, "Password must be at most 64 characters"),
 });
 
 // Login validation schema

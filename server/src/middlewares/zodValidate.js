@@ -1,14 +1,14 @@
-// Middleware to validate request body using Zod schemas
+import { ApiError } from "../utils/ApiError.js";
 
+// Middleware to validate request body using Zod schemas
 const zodValidate = (schema) => (req, res, next) => {
   const parsed = schema.safeParse(req.body);
 
   if (!parsed.success) {
-    return res.status(400).json({
-      success: false,
-      message: parsed.error.issues.map((e) => e.message).join(", "),
-    });
+    const message = parsed.error.issues.map((e) => e.message).join(", ");
+    return next(new ApiError(400, message));
   }
+
   req.body = parsed.data;
   next();
 };

@@ -1,42 +1,39 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import cookieParser from "cookie-parser";
-import { GlobalErrors } from "./middlewares/GlobalErrors.js";
+import { errorHandler } from "./middlewares/errorHandler.js";
+import { notFound } from "./middlewares/notFound.js";
 
+// Routes
+import authRoutes from "./routes/authRoutes.js";
+import productRoutes from "./routes/productRoutes.js";
 
 const app = express();
 
-
 // Middlewares
+app.use(helmet());
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: process.env.CLIENT_URL,
     credentials: true,
   }),
 );
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(express.static("public"));
-app.use(express.static("uploads"));
 
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
-
-
-// Routes 
-import userRoutes from "./routes/authRoutes.js";
-import productRoutes from "./routes/productRoutes.js";
-
-
-app.get('/', (req, res)=>{
-    res.send("Hello Worls")
-})
-app.use("/api/auth", userRoutes);
+app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 
+app.use(notFound);
 
 // Global error handling middleware
-app.use(GlobalErrors);
-
+app.use(errorHandler);
 
 export { app };
