@@ -74,7 +74,7 @@ export const productValidationSchema = z.object({
   discountPrice: z.coerce.number().optional(),
 
   category: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid category id"),
-  
+
   brand: z.string().optional(),
 
   stock: z.coerce.number().int().min(0, "Stock cannot be negative"),
@@ -85,7 +85,15 @@ export const productValidationSchema = z.object({
 
   tags: z.array(z.string()).optional(),
 
-  reviews: z.array(reviewSchema).optional(),
+  attributes: z
+    .array(
+      z.object({
+        key: z.string().trim().min(1, "Attribute name is required").max(30),
+        value: z.string().trim().min(1, "Attribute value is required").max(100),
+      }),
+    )
+    .max(20, "Maximum 20 attributes allowed")
+    .optional(),
 });
 
 // Update Product Schema

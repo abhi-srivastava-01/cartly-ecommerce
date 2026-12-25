@@ -85,8 +85,9 @@ const productSchema = new mongoose.Schema(
 
     rating: {
       type: Number,
-      min: 1,
-      max: 5,
+      default: 0,
+      min: [0, "Rating cannot be negative"],
+      max: [5, "Rating cannot be more than 5"],
     },
 
     numOfReviews: {
@@ -112,7 +113,16 @@ const productSchema = new mongoose.Schema(
     },
 
     tags: [String],
+
+    attributes: [
+      {
+        key: { type: String, required: true, trim: true },
+        value: { type: String, required: true, trim: true },
+        _id: false,
+      },
+    ],
   },
+
   {
     timestamps: true,
   },
