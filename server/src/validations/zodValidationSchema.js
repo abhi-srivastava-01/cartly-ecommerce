@@ -120,3 +120,34 @@ export const updateCategoryValidationSchema = categoryValidationSchema
   .extend({
     isActive: z.boolean().optional(),
   });
+
+// Product list query params
+export const productQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1, "Page must be at least 1").default(1),
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1, "Limit must be at least 1")
+      .max(50, "Limit cannot be more than 50")
+      .default(12),
+    search: z.string().trim().min(1).max(100).optional(),
+    category: z.string().trim().toLowerCase().optional(),
+    minPrice: z.coerce
+      .number()
+      .min(0, "minPrice cannot be negative")
+      .optional(),
+    maxPrice: z.coerce
+      .number()
+      .min(0, "maxPrice cannot be negative")
+      .optional(),
+    sort: z
+      .enum(["newest", "price_asc", "price_desc", "rating"], {
+        error: "Invalid sort option",
+      })
+      .default("newest"),
+  })
+  .refine(
+    (d) => d.minPrice == null || d.maxPrice == null || d.minPrice <= d.maxPrice,
+    { message: "minPrice cannot be greater than maxPrice", path: ["minPrice"] },
+  );

@@ -10,10 +10,11 @@ import {
   isAuthenticatedUser,
   authorizeRoles,
 } from "../middlewares/authMiddleware.js";
-import { zodValidate } from "../middlewares/zodValidate.js";
+import { zodValidate, validateQuery } from "../middlewares/zodValidate.js";
 import {
   productValidationSchema,
   updateProductValidationSchema,
+  productQuerySchema,
 } from "../validations/zodValidationSchema.js";
 
 const router = Router();
@@ -23,7 +24,7 @@ const router = Router();
  * @desc    Get all products
  * @access  Public
  */
-router.get("/", getAllProducts);
+router.get("/", validateQuery(productQuerySchema), getAllProducts);
 
 /**
  * @route   POST /api/products
