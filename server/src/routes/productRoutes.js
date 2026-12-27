@@ -5,6 +5,7 @@ import {
   getSingleProduct,
   updateProduct,
   deleteProduct,
+  uploadProductImages,
 } from "../controllers/productController.js";
 import {
   isAuthenticatedUser,
@@ -16,6 +17,8 @@ import {
   updateProductValidationSchema,
   productQuerySchema,
 } from "../validations/zodValidationSchema.js";
+import upload from "../middlewares/uploadMiddleware.js";
+import { MAX_PRODUCT_IMAGES } from "../constants/product.js";
 
 const router = Router();
 
@@ -69,6 +72,19 @@ router.delete(
   isAuthenticatedUser,
   authorizeRoles("seller", "admin"),
   deleteProduct,
+);
+
+/**
+ * @route   POST /api/products/:id/images
+ * @desc    Upload up to 5 images for a product
+ * @access  Private (seller or admin)
+ */
+router.post(
+  "/:id/images",
+  isAuthenticatedUser,
+  authorizeRoles("seller", "admin"),
+  upload.array("images", MAX_PRODUCT_IMAGES),
+  uploadProductImages,
 );
 
 export default router;

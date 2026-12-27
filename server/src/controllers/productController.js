@@ -5,6 +5,8 @@ import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
 import { Category } from "../models/categoryModel.js";
 import { getProducts } from "../services/productService.js";
+import { uploadToCloudinary } from "../services/cloudinaryService.js";
+import { MAX_PRODUCT_IMAGES } from "../constants/product.js";
 
 // Create a new product
 export const createProduct = asyncHandler(async (req, res, next) => {
@@ -117,4 +119,53 @@ export const deleteProduct = asyncHandler(async (req, res, next) => {
   await product.deleteOne();
 
   return res.status(200).json(new ApiResponse("Delete successfully"));
+});
+
+// Upload images for a product (seller only)
+export const uploadProductImages = asyncHandler(async (req, res, next) => {
+  const { id } = req.params;
+
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return next(new ApiError(400, "Invalid product id"));
+  }
+
+  const product = await Product.findById(id);
+
+  if (!product) {
+    return next(new ApiError(404, "Product not found"));
+  }
+
+  if (product.seller.toString() !== req.user.id) {
+    return next(new ApiError(403, "You can update only your products"));
+  }
+
+  if (!req.files || req.files.length === 0) {
+    return next(new ApiError(400, "At least one image is required"));
+  }
+
+  if (product.images.length + req.files.length > MAX_PRODUCT_IMAGES) {
+    return next(
+      new ApiError(
+        400,
+        `A product can have at most ${MAX_PRODUCT_IMAGES} images`,
+      ),
+    );
+  }
+
+  const results = await Promise.all(
+    req.files.map((file) => uploadToCloudinary(file.buffer, "products")),
+  );
+
+  product.images.push(
+    ...results.map((result) => ({
+      url: result.secure_url,
+      public_id: result.public_id,
+    })),
+  );
+
+  await product.save();
+
+  return res
+    .status(200)
+    .json(new ApiResponse("Images uploaded successfully", product.images));
 });

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { MAX_PRODUCT_IMAGES } from "../constants/product.js";
 
 const productSchema = new mongoose.Schema(
   {
@@ -54,15 +55,18 @@ const productSchema = new mongoose.Schema(
       min: [0, "Stock cannot be negative"],
     },
 
-    // images: [
-    //   {
-    //     url: {
-    //       type: String,
-    //       required: true,
-    //     },
-    //     public_id: String,
-    //   },
-    // ],
+    images: {
+      type: [
+        {
+          url: { type: String, required: true },
+          public_id: { type: String, required: true },
+        },
+      ],
+      validate: [
+        (value) => value.length <= MAX_PRODUCT_IMAGES,
+        `A product can have at most ${MAX_PRODUCT_IMAGES} images`,
+      ],
+    },
 
     variants: [
       {
