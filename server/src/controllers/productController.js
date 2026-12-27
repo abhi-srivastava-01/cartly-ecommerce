@@ -4,6 +4,7 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
 import { Category } from "../models/categoryModel.js";
+import { getProducts } from "../services/productService.js";
 
 // Create a new product
 export const createProduct = asyncHandler(async (req, res, next) => {
@@ -26,16 +27,13 @@ export const createProduct = asyncHandler(async (req, res, next) => {
     .json(new ApiResponse("Product created successfully", product));
 });
 
-// Get all products
+// Get all products (search, filter, sort, pagination)
 export const getAllProducts = asyncHandler(async (req, res) => {
-  const products = await Product.find()
-    .select("-createdAt -updatedAt -__v")
-    .populate("category", "name slug")
-    .populate("seller", "name");
+  const result = await getProducts(req.validatedQuery);
 
   return res
     .status(200)
-    .json(new ApiResponse("Products retrieved successfully", products));
+    .json(new ApiResponse("Products retrieved successfully", result));
 });
 
 // Get a single product by ID

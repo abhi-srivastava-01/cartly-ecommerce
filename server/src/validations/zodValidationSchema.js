@@ -121,16 +121,20 @@ export const updateCategoryValidationSchema = categoryValidationSchema
     isActive: z.boolean().optional(),
   });
 
+// Shared pagination params (reuse in every list endpoint)
+export const paginationQuerySchema = z.object({
+  page: z.coerce.number().int().min(1, "Page must be at least 1").default(1),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1, "Limit must be at least 1")
+    .max(50, "Limit cannot be more than 50")
+    .default(12),
+});
+
 // Product list query params
-export const productQuerySchema = z
-  .object({
-    page: z.coerce.number().int().min(1, "Page must be at least 1").default(1),
-    limit: z.coerce
-      .number()
-      .int()
-      .min(1, "Limit must be at least 1")
-      .max(50, "Limit cannot be more than 50")
-      .default(12),
+export const productQuerySchema = paginationQuerySchema
+  .extend({
     search: z.string().trim().min(1).max(100).optional(),
     category: z.string().trim().toLowerCase().optional(),
     minPrice: z.coerce
