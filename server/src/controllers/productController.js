@@ -5,7 +5,10 @@ import { ApiError } from "../utils/ApiError.js";
 import mongoose from "mongoose";
 import { Category } from "../models/categoryModel.js";
 import { getProducts } from "../services/productService.js";
-import { uploadToCloudinary } from "../services/cloudinaryService.js";
+import {
+  uploadToCloudinary,
+  deleteFromCloudinary,
+} from "../services/cloudinaryService.js";
 import { MAX_PRODUCT_IMAGES } from "../constants/product.js";
 
 // Create a new product
@@ -116,7 +119,12 @@ export const deleteProduct = asyncHandler(async (req, res, next) => {
     return next(new ApiError(403, "You can delete only your products"));
   }
 
+  const publicIds = product.images.map((image) => image.public_id);
+
   await product.deleteOne();
+  await Promise.all(
+    publicIds.map((publicId) => deleteFromCloudinary(publicId)),
+  );
 
   return res.status(200).json(new ApiResponse("Delete successfully"));
 });
@@ -168,4 +176,43 @@ export const uploadProductImages = asyncHandler(async (req, res, next) => {
   return res
     .status(200)
     .json(new ApiResponse("Images uploaded successfully", product.images));
+});
+
+// Delete a single image of a product (seller only)
+export const deleteProductImage = asyncHandler(async (req, res, next) => {
+  const { id, imageId } = req.params;
+
+  if (
+    !mongoose.Types.ObjectId.isValid(id) ||
+    !mongoose.Types.ObjectId.isValid(imageId)
+  ) {
+    return next(new ApiError(400, "Invalid product or image id"));
+  }
+
+  const product = await Product.findById(id);
+
+  if (!product) {
+    return next(new ApiError(404, "Product not found"));
+  }
+
+  if (product.seller.toString() !== req.user.id) {
+    return next(new ApiError(403, "You can update only your products"));
+  }
+
+  const image = product.images.id(imageId);
+
+  if (!image) {
+    return next(new ApiError(404, "Image not found"));
+  }
+
+  const { public_id } = image;
+
+  // pehle database, phir Cloudinary
+  product.images.pull(imageId);
+  await product.save();
+  await deleteFromCloudinary(public_id);
+
+  return res
+    .status(200)
+    .json(new ApiResponse("Image deleted successfully", product.images));
 });

@@ -6,6 +6,7 @@ import {
   updateProduct,
   deleteProduct,
   uploadProductImages,
+  deleteProductImage,
 } from "../controllers/productController.js";
 import {
   isAuthenticatedUser,
@@ -85,6 +86,18 @@ router.post(
   authorizeRoles("seller", "admin"),
   upload.array("images", MAX_PRODUCT_IMAGES),
   uploadProductImages,
+);
+
+/**
+ * @route   DELETE /api/products/:id/images/:imageId
+ * @desc    Delete one image of a product
+ * @access  Private (seller or admin)
+ */
+router.delete(
+  "/:id/images/:imageId",
+  isAuthenticatedUser,
+  authorizeRoles("seller", "admin"),
+  deleteProductImage,
 );
 
 export default router;
