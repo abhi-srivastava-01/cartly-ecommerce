@@ -5,16 +5,21 @@ import {
   getSingleProduct,
   updateProduct,
   deleteProduct,
+  uploadProductImages,
+  deleteProductImage,
 } from "../controllers/productController.js";
 import {
   isAuthenticatedUser,
   authorizeRoles,
 } from "../middlewares/authMiddleware.js";
-import { zodValidate } from "../middlewares/zodValidate.js";
+import { zodValidate, validateQuery } from "../middlewares/zodValidate.js";
 import {
   productValidationSchema,
   updateProductValidationSchema,
+  productQuerySchema,
 } from "../validations/zodValidationSchema.js";
+import upload from "../middlewares/uploadMiddleware.js";
+import { MAX_PRODUCT_IMAGES } from "../constants/product.js";
 
 const router = Router();
 
@@ -23,7 +28,7 @@ const router = Router();
  * @desc    Get all products
  * @access  Public
  */
-router.get("/", getAllProducts);
+router.get("/", validateQuery(productQuerySchema), getAllProducts);
 
 /**
  * @route   POST /api/products
@@ -68,6 +73,31 @@ router.delete(
   isAuthenticatedUser,
   authorizeRoles("seller", "admin"),
   deleteProduct,
+);
+
+/**
+ * @route   POST /api/products/:id/images
+ * @desc    Upload up to 5 images for a product
+ * @access  Private (seller or admin)
+ */
+router.post(
+  "/:id/images",
+  isAuthenticatedUser,
+  authorizeRoles("seller", "admin"),
+  upload.array("images", MAX_PRODUCT_IMAGES),
+  uploadProductImages,
+);
+
+/**
+ * @route   DELETE /api/products/:id/images/:imageId
+ * @desc    Delete one image of a product
+ * @access  Private (seller or admin)
+ */
+router.delete(
+  "/:id/images/:imageId",
+  isAuthenticatedUser,
+  authorizeRoles("seller", "admin"),
+  deleteProductImage,
 );
 
 export default router;

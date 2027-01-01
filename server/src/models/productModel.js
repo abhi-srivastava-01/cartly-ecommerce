@@ -1,8 +1,9 @@
 import mongoose from "mongoose";
+import { MAX_PRODUCT_IMAGES } from "../constants/product.js";
 
 const productSchema = new mongoose.Schema(
   {
-    user: {
+    seller: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
@@ -38,8 +39,9 @@ const productSchema = new mongoose.Schema(
     },
 
     category: {
-      type: String,
-      required: true,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category",
+      required: [true, "Category is required"],
     },
 
     brand: {
@@ -53,15 +55,18 @@ const productSchema = new mongoose.Schema(
       min: [0, "Stock cannot be negative"],
     },
 
-    // images: [
-    //   {
-    //     url: {
-    //       type: String,
-    //       required: true,
-    //     },
-    //     public_id: String,
-    //   },
-    // ],
+    images: {
+      type: [
+        {
+          url: { type: String, required: true },
+          public_id: { type: String, required: true },
+        },
+      ],
+      validate: [
+        (value) => value.length <= MAX_PRODUCT_IMAGES,
+        `A product can have at most ${MAX_PRODUCT_IMAGES} images`,
+      ],
+    },
 
     variants: [
       {
@@ -84,8 +89,9 @@ const productSchema = new mongoose.Schema(
 
     rating: {
       type: Number,
-      min: 1,
-      max: 5,
+      default: 0,
+      min: [0, "Rating cannot be negative"],
+      max: [5, "Rating cannot be more than 5"],
     },
 
     numOfReviews: {
@@ -111,7 +117,16 @@ const productSchema = new mongoose.Schema(
     },
 
     tags: [String],
+
+    attributes: [
+      {
+        key: { type: String, required: true, trim: true },
+        value: { type: String, required: true, trim: true },
+        _id: false,
+      },
+    ],
   },
+
   {
     timestamps: true,
   },

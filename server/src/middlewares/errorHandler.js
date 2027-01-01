@@ -1,4 +1,5 @@
 import { ApiError } from "../utils/ApiError.js";
+import { MAX_PRODUCT_IMAGES } from "../constants/product.js";
 
 // Global error handling middleware
 const errorHandler = (err, req, res, next) => {
@@ -29,11 +30,12 @@ const errorHandler = (err, req, res, next) => {
 
   // Handle multer upload errors (file too large, etc.)
   if (err.name === "MulterError") {
-    const message =
-      err.code === "LIMIT_FILE_SIZE"
-        ? "Image size must be 5MB or less"
-        : err.message;
-    err = new ApiError(400, message);
+    const multerMessages = {
+      LIMIT_FILE_SIZE: "Image size must be 5MB or less",
+      LIMIT_UNEXPECTED_FILE: `You can upload at most ${MAX_PRODUCT_IMAGES} images at once`,
+    };
+
+    err = new ApiError(400, multerMessages[err.code] || err.message);
   }
 
   return res.status(err.statusCode).json({

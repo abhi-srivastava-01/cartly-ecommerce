@@ -73,7 +73,7 @@ export const productValidationSchema = z.object({
 
   discountPrice: z.coerce.number().optional(),
 
-  category: z.string().min(1, "Category must be at least 1 character"),
+  category: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid category id"),
 
   brand: z.string().optional(),
 
@@ -85,7 +85,15 @@ export const productValidationSchema = z.object({
 
   tags: z.array(z.string()).optional(),
 
-  reviews: z.array(reviewSchema).optional(),
+  attributes: z
+    .array(
+      z.object({
+        key: z.string().trim().min(1, "Attribute name is required").max(30),
+        value: z.string().trim().min(1, "Attribute value is required").max(100),
+      }),
+    )
+    .max(20, "Maximum 20 attributes allowed")
+    .optional(),
 });
 
 // Update Product Schema
@@ -112,3 +120,38 @@ export const updateCategoryValidationSchema = categoryValidationSchema
   .extend({
     isActive: z.boolean().optional(),
   });
+
+// Shared pagination params (reuse in every list endpoint)
+export const paginationQuerySchema = z.object({
+  page: z.coerce.number().int().min(1, "Page must be at least 1").default(1),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1, "Limit must be at least 1")
+    .max(50, "Limit cannot be more than 50")
+    .default(12),
+});
+
+// Product list query params
+export const productQuerySchema = paginationQuerySchema
+  .extend({
+    search: z.string().trim().min(1).max(100).optional(),
+    category: z.string().trim().toLowerCase().optional(),
+    minPrice: z.coerce
+      .number()
+      .min(0, "minPrice cannot be negative")
+      .optional(),
+    maxPrice: z.coerce
+      .number()
+      .min(0, "maxPrice cannot be negative")
+      .optional(),
+    sort: z
+      .enum(["newest", "price_asc", "price_desc", "rating"], {
+        error: "Invalid sort option",
+      })
+      .default("newest"),
+  })
+  .refine(
+    (d) => d.minPrice == null || d.maxPrice == null || d.minPrice <= d.maxPrice,
+    { message: "minPrice cannot be greater than maxPrice", path: ["minPrice"] },
+  );
