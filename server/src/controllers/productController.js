@@ -10,6 +10,7 @@ import {
   deleteFromCloudinary,
 } from "../services/cloudinaryService.js";
 import { MAX_PRODUCT_IMAGES } from "../constants/product.js";
+import { canManageProduct } from "../utils/permissions.js";
 
 // Create a new product
 export const createProduct = asyncHandler(async (req, res, next) => {
@@ -77,7 +78,7 @@ export const updateProduct = asyncHandler(async (req, res, next) => {
     return next(new ApiError(404, "Product not found"));
   }
 
-  if (updatedProduct.seller.toString() !== req.user.id) {
+  if (!canManageProduct(updatedProduct, req.user)) {
     return next(new ApiError(403, "You can update only your products"));
   }
 
@@ -115,7 +116,7 @@ export const deleteProduct = asyncHandler(async (req, res, next) => {
     return next(new ApiError(404, "Product not found"));
   }
 
-  if (product.seller.toString() !== req.user.id) {
+  if (!canManageProduct(product, req.user)) {
     return next(new ApiError(403, "You can delete only your products"));
   }
 
@@ -143,7 +144,7 @@ export const uploadProductImages = asyncHandler(async (req, res, next) => {
     return next(new ApiError(404, "Product not found"));
   }
 
-  if (product.seller.toString() !== req.user.id) {
+  if (!canManageProduct(product, req.user)) {
     return next(new ApiError(403, "You can update only your products"));
   }
 
@@ -195,7 +196,7 @@ export const deleteProductImage = asyncHandler(async (req, res, next) => {
     return next(new ApiError(404, "Product not found"));
   }
 
-  if (product.seller.toString() !== req.user.id) {
+  if (!canManageProduct(product, req.user)) {
     return next(new ApiError(403, "You can update only your products"));
   }
 
