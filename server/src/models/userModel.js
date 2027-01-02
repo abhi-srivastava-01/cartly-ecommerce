@@ -1,5 +1,38 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
+
+const sellerProfileSchema = new mongoose.Schema(
+  {
+    shopName: {
+      type: String,
+      required: [true, "Shop name is required"],
+      trim: true,
+      unique: true,
+      sparse: true,
+    },
+    description: {
+      type: String,
+      trim: true,
+      maxlength: [500, "Description must be at most 500 characters"],
+    },
+    phone: {
+      type: String,
+      required: [true, "Phone number is required"],
+      trim: true,
+    },
+    status: {
+      type: String,
+      enum: ["pending", "approved", "rejected"],
+      required: true,
+    },
+    rejectionReason: {
+      type: String,
+      trim: true,
+    },
+  },
+  { _id: false },
+);
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -45,6 +78,11 @@ const userSchema = new mongoose.Schema(
         type: String,
       },
       public_id: String,
+    },
+
+    sellerProfile: {
+      type: sellerProfileSchema,
+      default: undefined,
     },
 
     resetPasswordToken: String,

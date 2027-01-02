@@ -7,4 +7,5 @@ export const toUserDTO = (user) => ({
   mobileNumber: user.mobileNumber,
   address: user.address,
   avatar: user.avatar,
+  sellerProfile: user.sellerProfile,
 });
